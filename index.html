@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>贷款利率计算器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6f9;color:#1c2430}
+.wrap{max-width:980px;margin:0 auto;padding:16px 12px 40px}h1{font-size:22px;margin:8px 0 4px}.sub{color:#667085;font-size:13px;margin-bottom:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(16,24,40,.06)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:90px;padding:10px;border:1px solid #d0d7e3;background:#fff;border-radius:10px;font-size:15px;cursor:pointer}
+.seg button.on{background:#1668dc;color:#fff;border-color:#1668dc;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+label{font-size:13px;color:#475467;display:block;margin-bottom:5px}
+input,select{width:100%;padding:10px;border:1px solid #d0d7e3;border-radius:9px;font-size:15px;background:#fff}
+h2{font-size:16px;margin:0 0 6px}.hint{font-size:12px;color:#98a2b3;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:#f7faff;border:1px solid #e2ecfb;border-radius:12px;padding:12px}.kpi b{display:block;font-size:19px;margin-top:4px}.kpi span{font-size:12px;color:#667085}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #eef1f6;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}thead th{color:#667085;font-weight:500}
+tfoot td{font-weight:700;background:#fff7f7;position:sticky;bottom:0}.red{color:#d92d20}
+.tblwrap{max-height:520px;overflow:auto;border:1px solid #eef1f6;border-radius:10px}
+.btn{padding:9px 14px;border:0;border-radius:9px;background:#1668dc;color:#fff;font-size:14px;cursor:pointer}
+.btn.ghost{background:#eef3fb;color:#1668dc}.btn.danger{background:#fdf0ef;color:#d92d20}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:140px}
+canvas{width:100%;height:220px;display:block}.switch{display:flex;align-items:center;gap:8px;font-size:15px}
+.switch input{width:auto;transform:scale(1.3)}
+.sum{border:1px solid #e2ecfb;border-radius:12px;overflow:hidden}
+.sum-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:10px 12px;background:#f7faff;border-bottom:1px solid #e2ecfb}
+.sum-head .t{font-weight:700;font-size:15px}.sum-head .pmt{font-weight:700;font-size:17px;color:#1668dc;white-space:nowrap}
+.sum-loans{padding:8px 12px;font-size:13px;color:#475467;border-bottom:1px solid #eef1f6}
+.sum-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.sum-grid>div{padding:8px 12px;border-bottom:1px solid #eef1f6;border-right:1px solid #eef1f6;min-width:0}
+.sum-grid>div:nth-child(3n){border-right:0}
+.sum-grid span{display:block;font-size:11px;color:#98a2b3}.sum-grid b{font-size:14px;word-break:break-all}
+.sum-pre{padding:9px 12px;font-size:13px;background:#fffbf2}
+@media(max-width:560px){th,td{padding:7px 3px;font-size:12px}.kpi b{font-size:16px}
+.sum-grid>div{padding:7px 8px}.sum-grid b{font-size:13px}.sum-head .pmt{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>贷款利率计算器</h1>
+<div class="sub">公积金 / 商贷 / 组合贷 · 等额本息与等额本金 · 提前还款测算。输入自动保存在本机浏览器。</div>
+
+<div class="card">
+  <div class="seg" id="loanType">
+    <button data-v="combo">组合贷</button><button data-v="gjj">纯公积金</button><button data-v="com">纯商贷</button>
+  </div>
+  <div class="grid">
+    <div id="gjjBox"><label>公积金金额（万元）</label><input id="gjjAmt" type="number" step="1" min="0"></div>
+    <div id="gjjRateBox"><label>公积金利率档位</label>
+      <select id="gjjPreset"><option value="2.6">首套 2.60%</option><option value="3.075">二套 3.075%</option><option value="1.6">网传 1.60%（试算）</option><option value="custom">自定义</option></select></div>
+    <div id="gjjRate2"><label>公积金年利率（%）</label><input id="gjjRate" type="number" step="0.001" min="0"></div>
+    <div id="gjjYBox"><label>公积金年限（年）</label><input id="gjjYears" type="number" step="1" min="1" max="30"></div>
+    <div id="comBox"><label>商贷金额（万元）</label><input id="comAmt" type="number" step="1" min="0"></div>
+    <div id="lprBox"><label>商贷 LPR（%）</label><input id="lpr" type="number" step="0.01" min="0"></div>
+    <div id="bpBox"><label>加减点（BP，减点填负数）</label><input id="bp" type="number" step="1"></div>
+    <div id="comYBox"><label>商贷年限（年）</label><input id="comYears" type="number" step="1" min="1" max="30"></div>
+    <div><label>首次还款年月</label><input id="start" type="month"></div>
+  </div>
+  <div class="hint" id="comRateHint"></div>
+  <div class="grid">
+    <div><label>房价（万元，按首付倒算）</label><input id="price" type="number" step="1" min="0"></div>
+    <div><label>首付比例（%）</label><input id="downPct" type="number" step="1" min="0" max="100"></div>
+    <div><label>&nbsp;</label><button class="btn ghost" id="applyPrice" style="width:100%">倒算贷款额并填入</button></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>还款方式</h2>
+  <div class="seg" id="method"><button data-v="annuity">等额本息</button><button data-v="principal">等额本金</button></div>
+  <div class="hint" id="methodCompare"></div>
+</div>
+
+<div class="card">
+  <label class="switch"><input type="checkbox" id="preOn"> 提前还款</label>
+  <div class="grid" id="preGrid">
+    <div><label>第几期还款后开始</label><input id="prePeriod" type="number" step="1" min="1"></div>
+    <div><label>每次提前还（万元）</label><input id="preAmt" type="number" step="1" min="0"></div>
+    <div><label>频次</label><select id="preFreq"><option value="once">只还一次</option><option value="yearly">每年一次</option></select></div>
+    <div><label>先还哪部分</label><select id="preTarget"><option value="com">先还商贷</option><option value="gjj">先还公积金</option><option value="ratio">按余额比例</option></select></div>
+    <div><label>提前还后</label><select id="preMode"><option value="shorten">缩短年限（月供不变）</option><option value="reduce">减少月供（年限不变）</option></select></div>
+  </div>
+  <div class="hint" id="preCompare"></div>
+</div>
+
+<div class="card"><h2>测算结果</h2><div class="kpis" id="kpis"></div>
+<canvas id="curve" width="920" height="440"></canvas><div class="hint">剩余本金曲线（按月）</div></div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">还款明细</h2>
+  <div class="seg" id="detailMode" style="flex:0 0 auto"><button data-v="year">按年</button><button data-v="month">逐月</button></div></div>
+  <div class="tblwrap" style="margin-top:10px"><table><thead id="thead"></thead><tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot></table></div>
+</div>
+
+<div class="card"><h2>当前贷款明细</h2><div class="sum" id="summary"></div></div>
+
+<div class="card"><h2>保存方案</h2>
+  <div class="row"><input id="schemeName" placeholder="方案名称，如：首套组合贷"><button class="btn" id="saveScheme">保存为新方案</button></div>
+  <div id="schemeList" style="margin-top:12px"></div>
+  <div class="hint">方案与上次输入保存在本机浏览器 localStorage，换浏览器/清缓存会丢失。</div>
+</div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const DEFAULTS={loanType:"combo",gjjAmt:80,gjjPreset:"2.6",gjjRate:2.6,gjjYears:30,comAmt:70,lpr:3.5,bp:-40,comYears:30,
+start:new Date().toISOString().slice(0,7),price:0,downPct:20,method:"annuity",preOn:false,prePeriod:24,preAmt:10,
+preFreq:"yearly",preTarget:"com",preMode:"shorten",detailMode:"year"};
+let S={...DEFAULTS};
+try{const saved=JSON.parse(localStorage.getItem("loan-calc-state")||"null");if(saved)S={...DEFAULTS,...saved};}catch(e){}
+let schemes=[];try{schemes=JSON.parse(localStorage.getItem("loan-calc-schemes")||"[]");}catch(e){}
+
+const fmt=v=>"¥"+Math.round(v).toLocaleString("zh-CN");
+const fmt2=v=>"¥"+v.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const wan=v=>v>=10000?((v/10000).toFixed(2).replace(/\.?0+$/,"")+"万"):fmt(v);
+const comRate=()=>Math.max(0,S.lpr+S.bp/100);
+
+function loans(){
+  const L=[];
+  if(S.loanType!=="com"&&S.gjjAmt>0)L.push({key:"gjj",name:"公积金",principal:S.gjjAmt*10000,rate:S.gjjRate/100,years:S.gjjYears});
+  if(S.loanType!=="gjj"&&S.comAmt>0)L.push({key:"com",name:"商贷",principal:S.comAmt*10000,rate:comRate()/100,years:S.comYears});
+  return L;
+}
+// 模拟一笔组合贷款；opts 可覆盖 method / preOn / preMode 做对比
+function simulate(opts={}){
+  const method=opts.method||S.method, preOn=opts.preOn!==undefined?opts.preOn:S.preOn, preMode=opts.preMode||S.preMode;
+  const ls=loans().map(l=>{const r=l.rate/12,n=l.years*12;
+    return{...l,r,n,bal:l.principal,left:n,
+      pmt:r>0?l.principal*r/(1-Math.pow(1+r,-n)):l.principal/n,
+      prin:l.principal/n};});
+  const rows=[];let period=0,totalInterest=0,totalPre=0;
+  const startParts=(S.start||DEFAULTS.start).split("-").map(Number);
+  while(ls.some(l=>l.bal>0.005)&&period<600){
+    period++;
+    let prin=0,interest=0,pre=0;
+    for(const l of ls){
+      if(l.bal<=0.005)continue;
+      const it=l.bal*l.r;let pr;
+      if(method==="annuity")pr=Math.min(l.bal,l.pmt-it);else pr=Math.min(l.bal,l.prin);
+      if(l.left<=1)pr=l.bal;
+      l.bal-=pr;l.left--;prin+=pr;interest+=it;
+    }
+    const isPre=preOn&&S.preAmt>0&&period>=S.prePeriod&&(S.preFreq==="once"?period===S.prePeriod:(period-S.prePeriod)%12===0);
+    if(isPre){
+      let amt=Math.min(S.preAmt*10000,ls.reduce((a,l)=>a+l.bal,0));
+      const order=S.preTarget==="gjj"?["gjj","com"]:["com","gjj"];
+      if(S.preTarget==="ratio"){
+        const tot=ls.reduce((a,l)=>a+l.bal,0);
+        for(const l of ls){const x=tot>0?amt*l.bal/tot:0;l.bal-=x;pre+=x;}
+      }else{
+        for(const k of order){const l=ls.find(x=>x.key===k);if(!l)continue;
+          const x=Math.min(amt,l.bal);l.bal-=x;amt-=x;pre+=x;if(amt<=0)break;}
+      }
+      totalPre+=pre;
+      if(preMode==="reduce"){
+        for(const l of ls){if(l.bal<=0.005||l.left<=0)continue;
+          l.pmt=l.r>0?l.bal*l.r/(1-Math.pow(1+l.r,-l.left)):l.bal/l.left;
+          l.prin=l.bal/l.left;}
+      }
+    }
+    totalInterest+=interest;
+    const d=new Date(startParts[0],startParts[1]-1+period-1,1);
+    rows.push({period,year:d.getFullYear(),month:d.getMonth()+1,prin,interest,pre,
+      total:prin+interest+pre,bal:ls.reduce((a,l)=>a+Math.max(0,l.bal),0)});
+  }
+  const principal=ls.reduce((a,l)=>a+l.principal,0);
+  return{rows,totalInterest,totalPre,principal,periods:period,
+    first:rows[0]?rows[0].prin+rows[0].interest:0,
+    last:rows[rows.length-1]||null};
+}
+
+function render(){
+  // 同步控件显隐与选中态
+  document.querySelectorAll("#loanType button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.loanType));
+  document.querySelectorAll("#method button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.method));
+  document.querySelectorAll("#detailMode button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.detailMode));
+  const showG=S.loanType!=="com",showC=S.loanType!=="gjj";
+  ["gjjBox","gjjRateBox","gjjRate2","gjjYBox"].forEach(id=>$(id).style.display=showG?"":"none");
+  ["comBox","lprBox","bpBox","comYBox"].forEach(id=>$(id).style.display=showC?"":"none");
+  $("preGrid").style.display=S.preOn?"":"none";
+  $("comRateHint").textContent=showC?`商贷实际年利率 = LPR ${S.lpr}% ${S.bp>=0?"+":"−"} ${Math.abs(S.bp)}BP = ${comRate().toFixed(2)}%`:"";
+
+  const r=simulate();
+  const base=simulate({preOn:false});
+  const other=simulate({method:S.method==="annuity"?"principal":"annuity"});
+  $("methodCompare").textContent=
+    `对照：${S.method==="annuity"?"等额本金":"等额本息"}首月 ${fmt(other.first)}，总利息 ${fmt(other.totalInterest)}；当前方式总利息 ${fmt(r.totalInterest)}，差 ${fmt(Math.abs(r.totalInterest-other.totalInterest))}。`;
+  if(S.preOn){
+    const alt=simulate({preMode:S.preMode==="shorten"?"reduce":"shorten"});
+    $("preCompare").textContent=
+      `提前还款共 ${wan(r.totalPre)}，比不提前省息 ${fmt(base.totalInterest-r.totalInterest)}；`+
+      `${S.preMode==="shorten"?"减少月供":"缩短年限"}方式总利息 ${fmt(alt.totalInterest)}（${alt.periods}期还清），当前方式 ${fmt(r.totalInterest)}（${r.periods}期）。`;
+  }else $("preCompare").textContent="";
+
+  const gjjFirst=simulate(); // 月供构成按首月拆分
+  const ls=loans();
+  const comp=ls.map(l=>{const rr=l.rate/12,n=l.years*12;
+    const p=S.method==="annuity"?(rr>0?l.principal*rr/(1-Math.pow(1+rr,-n)):l.principal/n):l.principal/n+l.principal*rr;
+    return`${l.name} ${fmt(p)}`;}).join(" + ");
+  const payoff=r.last?`${r.last.year}年${r.last.month}月（共${r.periods}期）`:"—";
+  $("kpis").innerHTML=[
+    ["首月月供",fmt2(r.first)],["月供构成",comp||"—"],["贷款总额",fmt(r.principal)],
+    ["总利息",fmt(r.totalInterest)],["还款总额",fmt(r.principal+r.totalInterest)],["还清时间",payoff]
+  ].map(([k,v])=>`<div class="kpi"><span>${k}</span><b>${v}</b></div>`).join("");
+
+  drawCurve(r.rows);
+  renderTable(r);
+  renderSummary(r,base,payoff);
+  localStorage.setItem("loan-calc-state",JSON.stringify(S));
+}
+
+function renderTable(r){
+  let rows;
+  if(S.detailMode==="month"){
+    $("thead").innerHTML="<tr><th>期次</th><th>正常还款</th><th>本金</th><th>利息</th><th>提前还</th><th>还款总额</th><th>剩余本金</th></tr>";
+    rows=r.rows.map(x=>`<tr><td>第${x.period}期<br>${x.year}-${String(x.month).padStart(2,"0")}</td>`+
+      `<td>${fmt(x.prin+x.interest)}</td><td>${fmt(x.prin)}</td><td>${fmt(x.interest)}</td>`+
+      `<td>${x.pre>0?wan(x.pre):"—"}</td><td><b>${fmt(x.total)}</b></td><td>${fmt(x.bal)}</td></tr>`);
+  }else{
+    $("thead").innerHTML="<tr><th>年份</th><th>正常还款</th><th>本金</th><th>利息</th><th>提前还</th><th>还款总额</th><th>年末剩余</th></tr>";
+    const byYear={};
+    for(const x of r.rows){const y=byYear[x.year]||(byYear[x.year]={prin:0,interest:0,pre:0,total:0,bal:0});
+      y.prin+=x.prin;y.interest+=x.interest;y.pre+=x.pre;y.total+=x.total;y.bal=x.bal;}
+    rows=Object.entries(byYear).map(([y,v])=>`<tr><td>${y}年</td><td>${fmt(v.prin+v.interest)}</td>`+
+      `<td>${fmt(v.prin)}</td><td>${fmt(v.interest)}</td><td>${v.pre>0?wan(v.pre):"—"}</td>`+
+      `<td><b>${fmt(v.total)}</b></td><td>${fmt(v.bal)}</td></tr>`);
+  }
+  $("tbody").innerHTML=rows.join("");
+  const tp=r.rows.reduce((a,x)=>a+x.prin,0),tt=r.rows.reduce((a,x)=>a+x.total,0);
+  $("tfoot").innerHTML=`<tr><td>合计</td><td>${fmt(tp+r.totalInterest)}</td><td>${fmt(tp)}</td>`+
+    `<td class="red">${fmt(r.totalInterest)}</td><td>${r.totalPre>0?wan(r.totalPre):"—"}</td>`+
+    `<td>${fmt(tt)}</td><td>—</td></tr>`;
+}
+
+function renderSummary(r,base,payoff){
+  const typeName={combo:"组合贷",gjj:"纯公积金贷款",com:"纯商贷"}[S.loanType];
+  const methodName=S.method==="annuity"?"等额本息":"等额本金";
+  const loanLine=loans().map(l=>
+    `${l.name} ${wan(l.principal)} · 年利率 ${(l.rate*100).toFixed(3).replace(/0+$/,"").replace(/\.$/,"")}% · ${l.years}年（${l.years*12}期）`
+  ).join("　|　")||"无贷款";
+  const cells=[["贷款总额",fmt(r.principal)],["总利息",fmt(r.totalInterest)],
+    ["还款总额",fmt(r.principal+r.totalInterest)],["首次还款",S.start],
+    ["实际还清",r.last?`${r.last.year}年${r.last.month}月`:"—"],["实际期数",r.periods+"期"]];
+  const pre=S.preOn
+    ?`提前还款：第${S.prePeriod}期后${S.preFreq==="yearly"?"每年一次":"一次"}还 ${S.preAmt}万 · `+
+     `${{com:"先还商贷",gjj:"先还公积金",ratio:"按余额比例"}[S.preTarget]} · `+
+     `${S.preMode==="shorten"?"缩短年限（月供不变）":"减少月供（年限不变）"} · `+
+     `累计提前还 ${wan(r.totalPre)} · 省息 ${fmt(base.totalInterest-r.totalInterest)}`
+    :"提前还款：无";
+  $("summary").innerHTML=
+    `<div class="sum-head"><span class="t">${typeName} · ${methodName}</span>`+
+    `<span class="pmt">月供 ${fmt2(r.first)}</span></div>`+
+    `<div class="sum-loans">${loanLine}</div>`+
+    `<div class="sum-grid">${cells.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>`+
+    `<div class="sum-pre">${pre}</div>`;
+}
+
+function drawCurve(rows){
+  const c=$("curve"),ctx=c.getContext("2d"),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);if(!rows.length)return;
+  const max=Math.max(...rows.map(x=>x.bal),1),pad=36;
+  ctx.strokeStyle="#d0d7e3";ctx.beginPath();ctx.moveTo(pad,10);ctx.lineTo(pad,H-pad);ctx.lineTo(W-10,H-pad);ctx.stroke();
+  ctx.strokeStyle="#1668dc";ctx.lineWidth=2.5;ctx.beginPath();
+  rows.forEach((x,i)=>{const px=pad+(W-pad-14)*i/Math.max(1,rows.length-1),py=12+(H-pad-24)*(1-x.bal/max);
+    i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
+  ctx.stroke();ctx.fillStyle="#667085";ctx.font="20px sans-serif";
+  ctx.fillText(wan(max),4,26);ctx.fillText("0",16,H-pad+4);
+}
+
+// 控件绑定
+const numFields=["gjjAmt","gjjRate","gjjYears","comAmt","lpr","bp","comYears","price","downPct","prePeriod","preAmt"];
+function syncInputs(){
+  numFields.forEach(id=>$(id).value=S[id]);
+  $("gjjPreset").value=S.gjjPreset;$("start").value=S.start;$("preOn").checked=S.preOn;
+  $("preFreq").value=S.preFreq;$("preTarget").value=S.preTarget;$("preMode").value=S.preMode;
+}
+numFields.forEach(id=>$(id).addEventListener("input",e=>{S[id]=parseFloat(e.target.value)||0;render();}));
+$("gjjPreset").addEventListener("change",e=>{S.gjjPreset=e.target.value;
+  if(e.target.value!=="custom"){S.gjjRate=parseFloat(e.target.value);$("gjjRate").value=S.gjjRate;}render();});
+$("start").addEventListener("input",e=>{S.start=e.target.value;render();});
+$("preOn").addEventListener("change",e=>{S.preOn=e.target.checked;render();});
+["preFreq","preTarget","preMode"].forEach(id=>$(id).addEventListener("change",e=>{S[id]=e.target.value;render();}));
+document.querySelectorAll("#loanType button").forEach(b=>b.onclick=()=>{S.loanType=b.dataset.v;render();});
+document.querySelectorAll("#method button").forEach(b=>b.onclick=()=>{S.method=b.dataset.v;render();});
+document.querySelectorAll("#detailMode button").forEach(b=>b.onclick=()=>{S.detailMode=b.dataset.v;render();});
+$("applyPrice").onclick=()=>{
+  const total=Math.max(0,S.price*(1-S.downPct/100));
+  if(S.loanType==="gjj")S.gjjAmt=+total.toFixed(1);
+  else if(S.loanType==="com")S.comAmt=+total.toFixed(1);
+  else{const cur=S.gjjAmt+S.comAmt,ratio=cur>0?S.gjjAmt/cur:0.5;
+    S.gjjAmt=+(total*ratio).toFixed(1);S.comAmt=+(total-S.gjjAmt).toFixed(1);}
+  syncInputs();render();
+};
+
+// 方案保存
+function saveSchemes(){localStorage.setItem("loan-calc-schemes",JSON.stringify(schemes));}
+function renderSchemes(){
+  $("schemeList").innerHTML=schemes.length?schemes.map((sc,i)=>
+    `<div class="row" style="margin-bottom:8px"><b style="flex:1;min-width:120px">${sc.name.replace(/</g,"&lt;")}</b>`+
+    `<button class="btn ghost" data-act="load" data-i="${i}">载入</button>`+
+    `<button class="btn ghost" data-act="overwrite" data-i="${i}">覆盖</button>`+
+    `<button class="btn ghost" data-act="rename" data-i="${i}">改名</button>`+
+    `<button class="btn danger" data-act="del" data-i="${i}">删除</button></div>`).join("")
+    :'<div class="hint">暂无保存的方案。</div>';
+  document.querySelectorAll("#schemeList button").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i,act=b.dataset.act;
+    if(act==="load"){S={...DEFAULTS,...JSON.parse(JSON.stringify(schemes[i].state))};syncInputs();render();}
+    if(act==="overwrite"){schemes[i].state=JSON.parse(JSON.stringify(S));saveSchemes();renderSchemes();}
+    if(act==="rename"){const n=prompt("新名称",schemes[i].name);if(n){schemes[i].name=n;saveSchemes();renderSchemes();}}
+    if(act==="del"){if(confirm("删除方案「"+schemes[i].name+"」？")){schemes.splice(i,1);saveSchemes();renderSchemes();}}
+  });
+}
+$("saveScheme").onclick=()=>{
+  const name=$("schemeName").value.trim()||("方案"+(schemes.length+1));
+  schemes.push({name,state:JSON.parse(JSON.stringify(S))});
+  $("schemeName").value="";saveSchemes();renderSchemes();
+};
+
+syncInputs();render();renderSchemes();
+</script>
+</body>
+</html>
