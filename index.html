@@ -10,14 +10,14 @@
   --text:#1c1c1e;--muted:rgba(60,60,67,.62);--faint:rgba(60,60,67,.4);
   --glass:rgba(255,255,255,.55);--glass-strong:rgba(255,255,255,.72);
   --stroke:rgba(255,255,255,.65);--hair:rgba(60,60,67,.14);
-  --field:rgba(255,255,255,.6);--seg-bg:rgba(118,118,128,.16);--seg-on:#fff;
+  --field:rgba(255,255,255,.6);--seg-bg:rgba(118,118,128,.16);--seg-on:#fff;--table-bar:#fafbff;
   --shadow:0 12px 32px rgba(31,38,135,.16),inset 0 1px 0 rgba(255,255,255,.7);
 }
 @media(prefers-color-scheme:dark){
   :root{--text:#fff;--muted:rgba(235,235,245,.62);--faint:rgba(235,235,245,.4);
   --glass:rgba(28,28,34,.52);--glass-strong:rgba(40,40,48,.66);
   --stroke:rgba(255,255,255,.16);--hair:rgba(255,255,255,.12);
-  --field:rgba(255,255,255,.09);--seg-bg:rgba(118,118,128,.3);--seg-on:rgba(255,255,255,.92);
+  --field:rgba(255,255,255,.09);--seg-bg:rgba(118,118,128,.3);--seg-on:rgba(255,255,255,.92);--table-bar:#2c2c36;
   --shadow:0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -45,7 +45,7 @@ h2{font-size:17px;font-weight:700;margin:0 0 12px;letter-spacing:.2px}
 .seg button{flex:1;border:0;background:transparent;color:var(--text);font-size:15px;padding:9px 6px;
   border-radius:999px;cursor:pointer;font-family:inherit;transition:background .18s,box-shadow .18s;white-space:nowrap}
 .seg button.on{background:var(--seg-on);color:#1c1c1e;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.16)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
 label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px;margin-bottom:6px}
 input,select{width:100%;padding:11px 13px;border:1px solid var(--hair);border-radius:14px;font-size:16px;
   background:var(--field);color:var(--text);font-family:inherit;outline:none}
@@ -71,7 +71,6 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,12
   -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:var(--shadow)}
 .kpi span{display:block;font-size:12px;color:var(--muted)}
 .kpi b{display:block;font-size:17px;margin-top:3px;font-variant-numeric:tabular-nums;word-break:break-all}
-canvas{width:100%;height:200px;display:block;margin-top:8px}
 .oneline{font-size:13.5px;color:var(--muted);margin-top:12px;font-variant-numeric:tabular-nums}
 .oneline b{color:var(--text)}
 /* 提前还款开关：整行大点击区 */
@@ -103,15 +102,15 @@ canvas{width:100%;height:200px;display:block;margin-top:8px}
   font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
 .diffbar b{color:var(--red)}
 /* 明细表：比例列宽 */
-.tblwrap{max-height:520px;overflow:auto;border:1px solid var(--hair);border-radius:18px;margin-top:12px;
+.tblwrap{border:1px solid var(--hair);border-radius:18px;margin-top:12px;
   background:var(--field)}
 table{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed;font-variant-numeric:tabular-nums}
-th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--hair);white-space:nowrap;overflow:hidden}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--hair);overflow-wrap:anywhere}
 th:first-child,td:first-child{text-align:left}
-thead th{color:var(--muted);font-weight:500;position:sticky;top:0;background:var(--glass-strong);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:1}
-tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--glass-strong);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:2px solid var(--blue);border-bottom:0}
+thead th{color:var(--muted);font-weight:500;position:sticky;top:0;background:var(--table-bar);
+  box-shadow:inset 0 -1px var(--hair);z-index:1}
+tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--table-bar);
+  box-shadow:inset 0 2px var(--blue);border-bottom:0}
 .red{color:var(--red);font-weight:700}
 td .sub2{display:block;font-size:11px;color:var(--faint)}
 /* 当前贷款明细紧凑方块 */
@@ -128,27 +127,139 @@ td .sub2{display:block;font-size:11px;color:var(--faint)}
 .sum-grid b{font-size:14.5px;word-break:break-all;font-variant-numeric:tabular-nums}
 .sum-pre{padding:10px 14px;font-size:13px;color:var(--red);line-height:1.6}
 .scheme-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.scheme-row b{flex:1;min-width:110px}
+.scheme-row b{flex:1;min-width:110px;overflow-wrap:anywhere}
 .scheme-row .btn{padding:8px 15px;font-size:13.5px}
 @media(max-width:560px){
   .wrap{padding:14px 10px 36px}.card{padding:15px;border-radius:22px}
   .hero .big{font-size:34px}.kpis{gap:8px}.kpi{padding:10px}.kpi b{font-size:15px}
-  .grid{grid-template-columns:1fr 1fr;gap:11px}
-  table{font-size:12.5px}th,td{padding:8px 4px}
-  .c-normal{display:none}
+  .grid{gap:11px}
   .pcard{padding:9px 8px;border-radius:15px}.pcard .amt{font-size:14.5px}.pcard .t{font-size:12.5px}
   .sum-grid>div{padding:8px 9px}.sum-grid b{font-size:13px}
+}
+/* 两栏各自按内容排列，窄屏按操作顺序合为一列。 */
+.page-head{display:none}
+.dashboard{display:flex;flex-direction:column;gap:16px;margin-bottom:16px}
+.dashboard .card,.dashboard .kpis{margin:0}
+.settings,.results{display:contents;min-width:0}
+.grid>div,input,select,.kpi{min-width:0}
+.settings>.card:first-child{order:-2}
+.hero,.kpis{order:-1}
+.schemes{order:1}
+#preTargetBox>div{grid-column:1/-1}
+.grid label{min-height:19px}
+.grid input,.grid select,#applyPrice{height:45px}
+#applyPrice{padding:0 6px;width:100%}
+.switch-row h2{color:var(--text)}
+.pcard .amt,.pcard .save,.sum-head .pmt,.hero .big{white-space:normal;overflow-wrap:anywhere}
+.pcard .t{flex-wrap:wrap}
+.kpi b,.sum-grid b{word-break:normal;overflow-wrap:anywhere}
+.kpi b small{display:inline-block;font-size:.8em;font-weight:500;color:var(--muted)}
+.chart{display:flex;flex-direction:column}
+.chart h2{margin:0}
+.plot{position:relative;height:200px;margin-top:12px;flex:auto}
+.plot canvas{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.oneline{line-height:1.6;text-wrap:pretty}
+.oneline b{white-space:nowrap}
+.detail-head{justify-content:space-between}
+.detail-head h2{margin:0}
+#detailMode{flex:0 1 180px}
+#schemeList:not(:empty){margin-top:14px}
+.scheme-row:last-child{margin-bottom:0}
+thead th:first-child{border-top-left-radius:17px}
+thead th:last-child{border-top-right-radius:17px}
+tfoot td:first-child{border-bottom-left-radius:17px}
+tfoot td:last-child{border-bottom-right-radius:17px}
+tbody tr:hover{background:rgba(0,122,255,.07)}
+.to-top{display:block;width:fit-content;margin:16px auto 0}
+a{color:var(--blue);font-size:14px;text-decoration:none}
+a:hover{text-decoration:underline}
+@media(min-width:700px) and (max-width:979px),(min-width:1240px){
+  .loans,.purchase{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:12px}
+  .grid input,.grid select{padding-inline:10px}
+}
+@media(min-width:980px){
+  .wrap{max-width:1504px;padding:24px clamp(20px,2.3vw,36px) 48px}
+  .page-head{display:flex;align-items:center;justify-content:space-between;margin:0 4px 18px}
+  h1{margin:0;font-size:23px;letter-spacing:.5px}
+  .page-head a{color:var(--text);font-weight:500}
+  .dashboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(16px,1.5vw,24px)}
+  .settings,.results{display:flex;flex-direction:column;gap:16px}
+  .card{padding:20px}
+  .hero{padding-inline:24px}
+  .hero .big{font-size:clamp(40px,3vw,48px)}
+  .hero .cap,.hero .comp{font-size:14px}
+  .kpi span{font-size:13px}
+  .kpi b{font-size:18px}
+  .kpi:nth-child(4) b{font-size:16px}
+  .chart{flex:auto;max-height:390px}
+  .plot{height:155px}
+  .sum-loans{line-height:1.7;text-wrap:balance}
+  .detail-head{padding-inline:4px}
+  #detailMode{flex-basis:220px}
+  table{font-size:15px}
+  th,td{padding:11px clamp(12px,1.2vw,20px)}
+}
+@media(min-width:1240px) and (max-width:1399px){
+  .grid label{font-size:12px}
+  .loans,.purchase{column-gap:9px}
+  .grid input,.grid select{padding-inline:6px;font-size:15px}
+  #applyPrice{font-size:14px}
+}
+@media(min-width:1240px){
+  .sum-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .sum-grid>div{padding:10px 5px;text-align:center}
+  .sum-grid>div:nth-child(3){border-right:1px solid var(--hair)}
+  .sum-grid b{font-size:clamp(12px,.95vw,14px)}
+  .settings{justify-content:space-between}
+}
+@media(max-width:699px){
+  th,td{padding:8px 3px}
+  table{font-size:clamp(10px,2.9vw,13px)}
+  td .sub2{font-size:.88em}
+  /* 窄屏合计金额较长，按列名和数值分组显示。 */
+  tfoot{display:table-caption;caption-side:bottom}
+  tfoot tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--blue)}
+  tfoot td{position:static;border:0;box-shadow:none;background:none;text-align:center;padding:8px 1px;font-size:clamp(11px,3vw,14px)}
+  tfoot td::before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;font-weight:400}
+  tfoot td:first-child{text-align:center;align-self:center}
+  tfoot td:last-child{display:none}
+}
+@media(max-width:560px){
+  .c-normal{display:none}
+  tfoot td:nth-last-child(2){grid-column:span 2}
+}
+@media(max-width:420px){
+  .grid input,.grid select{padding-inline:7px}
+  #applyPrice{font-size:14px}
+  .pre-cards{gap:5px}
+  .pcard{padding:9px 6px}
+  .scheme-row{gap:6px}
+  .scheme-row b{flex-basis:100%}
+  .scheme-row .btn{flex:1;padding-inline:6px}
+}
+@media(max-width:359px){
+  .grid label{font-size:12px}
+  .grid input,.grid select{font-size:14px}
+  #applyPrice{font-size:13px}
+  .kpi{padding:9px 6px}
+  .kpi:nth-child(4) b,.sum-grid b{font-size:12px}
+  .seg button{font-size:14px}
+  #detailMode{flex-basis:155px}
+  th,td{padding-inline:1px}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="top">
+<header class="page-head"><h1>贷款利率计算器</h1><a href="#details">查看还款明细 ↓</a></header>
+<div class="dashboard">
+<div class="settings">
 
 <div class="card">
   <div class="seg" id="loanType" role="tablist" aria-label="贷款类型">
     <button data-v="combo">组合贷</button><button data-v="gjj">公积金</button><button data-v="com">商贷</button>
   </div>
-  <div class="grid">
+  <div class="grid loans">
     <div id="gjjBox"><label for="gjjAmt">公积金金额（万元）</label><input id="gjjAmt" type="number" step="1" min="0"></div>
     <div id="gjjRateBox"><label for="gjjPreset">公积金利率
       <button type="button" class="info" data-tip="tipGjj" aria-label="公积金利率说明">ⓘ</button></label>
@@ -163,21 +274,14 @@ td .sub2{display:block;font-size:11px;color:var(--faint)}
       <div class="tip" id="tipLpr"></div></div>
     <div id="bpBox"><label for="bp">加减点（BP）</label><input id="bp" type="number" step="1"></div>
     <div id="comYBox"><label for="comYears">商贷年限（年）</label><input id="comYears" type="number" step="1" min="1" max="30"></div>
-    <div><label for="start">首次还款</label><input id="start" type="month"></div>
   </div>
-  <div class="grid">
+  <div class="grid purchase">
+    <div><label for="start">首次还款</label><input id="start" type="month"></div>
     <div><label for="price">房价（万元）</label><input id="price" type="number" step="1" min="0"></div>
     <div><label for="downPct">首付比例（%）</label><input id="downPct" type="number" step="1" min="0" max="100"></div>
-    <div><label aria-hidden="true">&nbsp;</label><button class="btn ghost" id="applyPrice" style="width:100%">按首付倒算贷款额</button></div>
+    <div><label aria-hidden="true">&nbsp;</label><button class="btn ghost" id="applyPrice">按首付倒算贷款额</button></div>
   </div>
 </div>
-
-<div class="card hero">
-  <div class="cap" id="heroCap">首月月供</div>
-  <div class="big" id="heroPmt">—</div>
-  <div class="comp" id="heroComp"></div>
-</div>
-<div class="kpis" id="kpis" style="margin-bottom:16px"></div>
 
 <div class="card">
   <h2>还款方式</h2>
@@ -205,23 +309,32 @@ td .sub2{display:block;font-size:11px;color:var(--faint)}
   </div>
 </div>
 
-<div class="card"><h2>剩余本金</h2><canvas id="curve" width="920" height="400" aria-label="剩余本金曲线"></canvas></div>
+<div class="card schemes"><h2>方案</h2>
+  <div class="row"><input id="schemeName" placeholder="方案名称" aria-label="方案名称">
+  <button class="btn" id="saveScheme">保存方案</button></div>
+  <div id="schemeList"></div>
+</div>
+</div>
+<div class="results">
+<div class="card hero">
+  <div class="cap" id="heroCap">首月月供</div>
+  <div class="big" id="heroPmt">—</div>
+  <div class="comp" id="heroComp"></div>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="card chart"><h2>剩余本金</h2><div class="plot"><canvas id="curve" aria-label="剩余本金曲线"></canvas></div></div>
+<div class="card"><h2>当前贷款明细</h2><div class="sum" id="summary"></div></div>
+</div>
+</div>
 
-<div class="card">
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">还款明细</h2>
-  <div class="seg" id="detailMode" style="flex:0 0 180px" aria-label="明细粒度"><button data-v="year">按年</button><button data-v="month">逐月</button></div></div>
+<div class="card" id="details">
+  <div class="row detail-head"><h2>还款明细</h2>
+  <div class="seg" id="detailMode" aria-label="明细粒度"><button data-v="year">按年</button><button data-v="month">逐月</button></div></div>
   <div class="tblwrap"><table>
     <colgroup id="colgroup"></colgroup>
     <thead id="thead"></thead><tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot>
   </table></div>
-</div>
-
-<div class="card"><h2>当前贷款明细</h2><div class="sum" id="summary"></div></div>
-
-<div class="card"><h2>方案</h2>
-  <div class="row"><input id="schemeName" placeholder="方案名称" aria-label="方案名称">
-  <button class="btn" id="saveScheme">保存方案</button></div>
-  <div id="schemeList" style="margin-top:14px"></div>
+  <a class="to-top" href="#top">返回贷款设置 ↑</a>
 </div>
 </div>
 
@@ -318,7 +431,7 @@ function render(){
   const comp=ls.map(l=>{const rr=l.rate/12,n=l.years*12;
     const p=S.method==="annuity"?(rr>0?l.principal*rr/(1-Math.pow(1+rr,-n)):l.principal/n):l.principal/n+l.principal*rr;
     return`${l.name} ${fmt(p)}`;}).join(" + ");
-  const payoff=r.last?`${r.last.year}年${r.last.month}月（共${r.periods}期）`:"—";
+  const payoff=r.last?`${r.last.year}年${r.last.month}月<small>（共${r.periods}期）</small>`:"—";
   $("heroCap").textContent=S.method==="annuity"?"每月月供":"首月月供";
   $("heroPmt").textContent=fmt2(r.first);
   $("heroComp").textContent=comp;
@@ -329,7 +442,8 @@ function render(){
     ["省利息",S.preOn?wan(base.totalInterest-r.totalInterest):"—"]
   ].map(([k,v])=>`<div class="kpi"><span>${k}</span><b>${v}</b></div>`).join("");
 
-  drawCurve(r.rows);
+  curveRows=r.rows;
+  drawCurve();
   renderTable(r);
   renderSummary(r,base);
   localStorage.setItem("loan-calc-state",JSON.stringify(S));
@@ -360,7 +474,7 @@ function renderPreCards(base){
 }
 
 function renderTable(r){
-  // 列宽按比例自适应；手机端隐藏「正常还款」列（c-normal），其余比例重新分配
+  // 窄屏隐藏「正常还款」列（c-normal），其余比例重新分配
   $("colgroup").innerHTML=[13,15,14,13,11,16,18]
     .map((w,i)=>`<col${i===1?' class="c-normal"':""} style="width:${w}%">`).join("");
   let rows;
@@ -384,6 +498,10 @@ function renderTable(r){
   $("tfoot").innerHTML=`<tr><td>合计</td><td class="c-normal">${fmt(tp+r.totalInterest)}</td><td>${fmt(tp)}</td>`+
     `<td class="red">${fmt(r.totalInterest)}</td><td>${r.totalPre>0?wan(r.totalPre):"—"}</td>`+
     `<td>${fmt(tt)}</td><td>—</td></tr>`;
+  const headings=$("thead").rows[0].cells;
+  Array.from($("tfoot").rows[0].cells).forEach((cell,i)=>{
+    if(i)cell.dataset.label=headings[i].textContent;
+  });
 }
 
 function renderSummary(r,base){
@@ -408,23 +526,46 @@ function renderSummary(r,base){
     `<div class="sum-pre" ${S.preOn?"":'style="color:var(--muted)"'}>${pre}</div>`;
 }
 
-function drawCurve(rows){
-  const c=$("curve"),ctx=c.getContext("2d"),W=c.width,H=c.height;
-  ctx.clearRect(0,0,W,H);if(!rows.length)return;
+let curveRows=[];
+function drawCurve(){
+  const rows=curveRows,c=$("curve"),ctx=c.getContext("2d"),dpr=window.devicePixelRatio||1;
+  const {width:W,height:H}=c.getBoundingClientRect();
+  if(!W||!H)return;
+  c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
+  if(!rows.length)return;
+  ctx.scale(dpr,dpr);
   const dark=matchMedia("(prefers-color-scheme: dark)").matches;
-  const max=Math.max(...rows.map(x=>x.bal),1),pad=44;
-  ctx.strokeStyle=dark?"rgba(255,255,255,.22)":"rgba(60,60,67,.2)";ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.moveTo(pad,12);ctx.lineTo(pad,H-34);ctx.lineTo(W-12,H-34);ctx.stroke();
-  const grad=ctx.createLinearGradient(0,0,0,H);
+  const ink=dark?"rgba(235,235,245,.72)":"rgba(60,60,67,.7)";
+  const max=Math.max(...rows.map(x=>x.bal),1),bottom=H-25,top=10;
+  ctx.font='12px "Microsoft YaHei", sans-serif';
+  const ticks=[wan(max),wan(max*.75),wan(max*.5),wan(max*.25),"0"];
+  const left=Math.ceil(Math.max(...ticks.map(t=>ctx.measureText(t).width)))+12,right=W-5;
+  ctx.fillStyle=ink;ctx.textBaseline="middle";
+  ctx.strokeStyle=dark?"rgba(255,255,255,.2)":"rgba(60,60,67,.16)";
+  ticks.forEach((t,i)=>{
+    const y=top+(bottom-top)*i/4;
+    ctx.fillText(t,0,y);
+    ctx.setLineDash(i===4?[]:[4,4]);
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+  });
+  const xAt=i=>left+(right-left)*i/Math.max(1,rows.length-1);
+  const steps=Math.min(rows.length-1,Math.max(1,Math.floor((right-left)/95)));
+  for(let j=0;j<=steps;j++){
+    const i=Math.round(j*(rows.length-1)/(steps||1)),row=rows[i];
+    ctx.textAlign=!j?"left":j===steps?"right":"center";
+    ctx.fillText(row.year+"."+String(row.month).padStart(2,"0"),xAt(i),H-7);
+  }
+  const grad=ctx.createLinearGradient(0,top,0,bottom);
   grad.addColorStop(0,"rgba(0,122,255,.4)");grad.addColorStop(1,"rgba(175,82,222,.03)");
   ctx.beginPath();
-  rows.forEach((x,i)=>{const px=pad+(W-pad-16)*i/Math.max(1,rows.length-1),py=14+(H-56)*(1-x.bal/max);
+  rows.forEach((x,i)=>{const px=xAt(i),py=bottom-(bottom-top)*x.bal/max;
     i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
-  ctx.strokeStyle="#007aff";ctx.lineWidth=3;ctx.lineJoin="round";ctx.stroke();
-  ctx.lineTo(pad+(W-pad-16),H-34);ctx.lineTo(pad,H-34);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
-  ctx.fillStyle=dark?"rgba(235,235,245,.6)":"rgba(60,60,67,.6)";ctx.font="21px -apple-system,sans-serif";
-  ctx.fillText(wan(max),2,30);ctx.fillText("0",18,H-30);
+  ctx.strokeStyle="#007aff";ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.stroke();
+  ctx.lineTo(right,bottom);ctx.lineTo(left,bottom);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
 }
+new ResizeObserver(drawCurve).observe($("curve"));
+window.addEventListener("resize",drawCurve);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawCurve);
 
 // 控件绑定
 const numFields=["gjjAmt","gjjRate","gjjYears","comAmt","lpr","bp","comYears","price","downPct","prePeriod","preAmt"];
